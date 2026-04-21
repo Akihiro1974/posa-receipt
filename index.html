@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="受領書">
+<title>POSAカード受領確認書</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a1a2e;
+    --blue: #378ADD;
+    --blue-bg: #EBF4FC;
+    --gray: #f5f5f3;
+    --border: #ddd;
+    --text: #1a1a2e;
+    --muted: #666;
+    --light: #888;
+    --radius: 10px;
+    --font: 'Hiragino Kaku Gothic Pro', 'Yu Gothic', 'Meiryo', sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--gray);
+    min-height: 100vh;
+    padding: 16px;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 24px 20px;
+    max-width: 480px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+  }
+
+  .header {
+    text-align: center;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header .sub {
+    font-size: 10px;
+    color: var(--light);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+
+  .header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--navy);
+  }
+
+  .field { margin-bottom: 16px; }
+
+  .field label, .field-title {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="date"],
+  input[type="text"],
+  input[type="number"] {
+    width: 100%;
+    height: 42px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0 12px;
+    font-size: 15px;
+    font-family: var(--font);
+    color: var(--text);
+    background: #fff;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  input[type="date"]:focus,
+  input[type="text"]:focus,
+  input[type="number"]:focus {
+    border-color: var(--blue);
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .option-label.selected {
+    border-color: var(--blue);
+    background: var(--blue-bg);
+    color: var(--navy);
+    font-weight: 500;
+  }
+
+  .option-label input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    accent-color: var(--blue);
+  }
+
+  .sig-wrap { margin-bottom: 20px; }
+
+  .sig-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .sig-header span {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .clear-btn {
+    font-size: 11px;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: var(--font);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #sig {
+    width: 100%;
+    height: 150px;
+    border: 1px solid #ccc;
+    border-radius: var(--radius);
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+    background: #fafafa;
+  }
+
+  .sig-hint {
+    font-size: 11px;
+    color: var(--light);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .save-btn {
+    width: 100%;
+    height: 50px;
+    background: var(--navy);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: var(--font);
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.15s;
+  }
+
+  .save-btn:active { opacity: 0.8; }
+
+  #statusMsg {
+    min-height: 36px;
+    margin-top: 10px;
+    font-size: 13px;
+    text-align: center;
+    padding: 6px;
+  }
+
+  .status-ok { color: #1D9E75; }
+  .status-warn { color: #BA7517; }
+
+  #otherWrap { display: none; margin-top: 8px; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 18px 0;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="header">
+    <p class="sub">ヒアリング謝礼</p>
+    <h1>POSAカード 受領確認書</h1>
+  </div>
+
+  <div class="field">
+    <label for="receiptDate">受領日</label>
+    <input type="date" id="receiptDate">
+  </div>
+
+  <div class="field">
+    <label for="recipientName">受領者名</label>
+    <input type="text" id="recipientName" placeholder="例：山田 太郎">
+  </div>
+
+  <hr class="divider">
+
+  <div class="field">
+    <span class="field-title">POSAカード種別</span>
+    <div class="option-grid" id="cardGrid"></div>
+  </div>
+
+  <div class="field">
+    <span class="field-title">金額</span>
+    <div class="option-grid" id="amtGrid"></div>
+    <div id="otherWrap">
+      <input type="number" id="otherAmt" placeholder="金額を入力（円）">
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="sig-wrap">
+    <div class="sig-header">
+      <span>受領者サイン</span>
+      <button class="clear-btn" onclick="clearSig()">クリア</button>
+    </div>
+    <canvas id="sig"></canvas>
+    <p class="sig-hint">↑ この枠内に指でサインしてください</p>
+  </div>
+
+  <button class="save-btn" onclick="doSave()">受領書を保存（PNG）</button>
+  <div id="statusMsg"></div>
+
+</div>
+
+<script>
+const today = new Date();
+const pad = n => String(n).padStart(2, '0');
+document.getElementById('receiptDate').value =
+  `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+
+const CARDS = ['楽天ギフト', 'VISAギフト', 'Amazon', 'App Store', 'QUOカード', 'ENEOS'];
+const AMTS  = [['¥3,000','3000'], ['¥5,000','5000'], ['¥10,000','10000'], ['その他','other']];
+
+function mkOpt(grid, name, val, txt) {
+  const lbl = document.createElement('label');
+  lbl.className = 'option-label';
+  lbl.innerHTML = `<input type="radio" name="${name}" value="${val}">${txt}`;
+  lbl.querySelector('input').addEventListener('change', () => {
+    document.querySelectorAll(`.option-label input[name="${name}"]`).forEach(r =>
+      r.parentElement.classList.remove('selected'));
+    lbl.classList.add('selected');
+    if (name === 'amt')
+      document.getElementById('otherWrap').style.display = val === 'other' ? 'block' : 'none';
+  });
+  grid.appendChild(lbl);
+}
+
+CARDS.forEach(c => mkOpt(document.getElementById('cardGrid'), 'card', c, c));
+AMTS.forEach(([l, v]) => mkOpt(document.getElementById('amtGrid'), 'amt', v, l));
+
+const sigEl = document.getElementById('sig');
+let sctx, drawing = false, lx = 0, ly = 0;
+
+function initSig() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = sigEl.offsetWidth;
+  const h = 150;
+  sigEl.width  = w * dpr;
+  sigEl.height = h * dpr;
+  sctx = sigEl.getContext('2d');
+  sctx.scale(dpr, dpr);
+  sctx.strokeStyle = '#111';
+  sctx.lineWidth = 2.5;
+  sctx.lineCap = 'round';
+  sctx.lineJoin = 'round';
+}
+window.addEventListener('load', () => setTimeout(initSig, 100));
+
+function getXY(e) {
+  const r = sigEl.getBoundingClientRect();
+  const s = e.touches ? e.touches[0] : e;
+  return [s.clientX - r.left, s.clientY - r.top];
+}
+sigEl.addEventListener('mousedown',  e => { drawing = true; [lx, ly] = getXY(e); });
+sigEl.addEventListener('mousemove',  e => { if (!drawing || !sctx) return; const [x,y]=getXY(e); sctx.beginPath(); sctx.moveTo(lx,ly); sctx.lineTo(x,y); sctx.stroke(); [lx,ly]=[x,y]; });
+sigEl.addEventListener('mouseup',    () => drawing = false);
+sigEl.addEventListener('mouseleave', () => drawing = false);
+sigEl.addEventListener('touchstart', e => { e.preventDefault(); drawing = true;  [lx, ly] = getXY(e); }, { passive: false });
+sigEl.addEventListener('touchmove',  e => { e.preventDefault(); if (!drawing || !sctx) return; const [x,y]=getXY(e); sctx.beginPath(); sctx.moveTo(lx,ly); sctx.lineTo(x,y); sctx.stroke(); [lx,ly]=[x,y]; }, { passive: false });
+sigEl.addEventListener('touchend',   () => drawing = false);
+
+function clearSig() { if (sctx) sctx.clearRect(0, 0, sigEl.offsetWidth, 150); }
+
+function fmtDate(s) { return s.replace(/(\d{4})-(\d{2})-(\d{2})/, '$1年$2月$3日'); }
+
+function showMsg(txt, cls) {
+  const el = document.getElementById('statusMsg');
+  el.textContent = txt;
+  el.className = cls;
+}
+
+function doSave() {
+  const card = document.querySelector('input[name="card"]:checked');
+  const amt  = document.querySelector('input[name="amt"]:checked');
+  const name = document.getElementById('recipientName').value.trim();
+  const date = document.getElementById('receiptDate').value;
+
+  if (!name) { showMsg('⚠ 受領者名を入力してください', 'status-warn'); return; }
+  if (!card) { showMsg('⚠ カード種別を選択してください', 'status-warn'); return; }
+  if (!amt)  { showMsg('⚠ 金額を選択してください', 'status-warn'); return; }
+
+  let amtStr;
+  if (amt.value === 'other') {
+    const v = document.getElementById('otherAmt').value;
+    if (!v) { showMsg('⚠ 金額を入力してください', 'status-warn'); return; }
+    amtStr = parseInt(v).toLocaleString() + '円';
+  } else {
+    amtStr = parseInt(amt.value).toLocaleString() + '円';
+  }
+
+  const oc = document.createElement('canvas');
+  oc.width = 800; oc.height = 640;
+  const c = oc.getContext('2d');
+  const F = "'Hiragino Kaku Gothic Pro','Yu Gothic',Meiryo,sans-serif";
+
+  c.fillStyle = '#fff'; c.fillRect(0, 0, 800, 640);
+  c.strokeStyle = '#1a1a2e'; c.lineWidth = 2; c.strokeRect(22, 22, 756, 596);
+  c.strokeStyle = '#ccc'; c.lineWidth = 0.5; c.strokeRect(30, 30, 740, 580);
+
+  c.fillStyle = '#1a1a2e'; c.font = `bold 26px ${F}`; c.textAlign = 'center';
+  c.fillText('ヒアリング謝礼 受領確認書', 400, 74);
+  c.fillStyle = '#888'; c.font = `13px ${F}`;
+  c.fillText('POSAカード 受領証明', 400, 98);
+
+  c.strokeStyle = '#1a1a2e'; c.lineWidth = 1;
+  c.beginPath(); c.moveTo(50, 114); c.lineTo(750, 114); c.stroke();
+
+  const rows = [
+    ['受領日',     fmtDate(date)],
+    ['受領者名',   name],
+    ['カード種別', card.value],
+    ['受領金額',   amtStr],
+  ];
+  c.textAlign = 'left';
+  rows.forEach(([lbl, val], i) => {
+    const ry = 160 + i * 52;
+    c.fillStyle = '#888'; c.font = `13px ${F}`; c.fillText(lbl, 60, ry);
+    c.fillStyle = '#1a1a2e'; c.font = `bold 18px ${F}`; c.fillText(val, 220, ry);
+    c.strokeStyle = '#eee'; c.lineWidth = 0.5;
+    c.beginPath(); c.moveTo(60, ry + 14); c.lineTo(740, ry + 14); c.stroke();
+  });
+
+  const sy = 390;
+  c.fillStyle = '#888'; c.font = `13px ${F}`; c.textAlign = 'left';
+  c.fillText('受領者サイン', 60, sy);
+  c.strokeStyle = '#bbb'; c.lineWidth = 1; c.strokeRect(60, sy + 12, 680, 150);
+  c.fillStyle = '#fafafa'; c.fillRect(61, sy + 13, 678, 148);
+  c.drawImage(sigEl, 0, 0, sigEl.width, sigEl.height, 61, sy + 13, 678, 148);
+
+  c.fillStyle = '#bbb'; c.font = `11px ${F}`; c.textAlign = 'center';
+  c.fillText('JAEA 楢葉遠隔技術開発センター / ResiliAX', 400, 590);
+
+  const link = document.createElement('a');
+  link.download = `受領書_${name}_${card.value}_${date.replace(/-/g, '')}.png`;
+  link.href = oc.toDataURL('image/png');
+  link.click();
+
+  showMsg('✓ 保存しました。freeeの経費画面で添付してください。', 'status-ok');
+}
+</script>
+</body>
+</html>
